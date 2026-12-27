@@ -2645,6 +2645,12 @@ function createPrimitiveKey( primitiveDef ) {
 
 	}
 
+	if ( primitiveDef.extras !== undefined ) {
+
+		geometryKey += ':extras:' + JSON.stringify( primitiveDef.extras );
+
+	}
+
 	return geometryKey;
 
 }

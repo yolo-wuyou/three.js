@@ -141,6 +141,29 @@ export default QUnit.module( 'Addons', () => {
 
 		QUnit.module( 'GLTFLoader', () => {
 
+			QUnit.test( 'geometry caching respects primitive extras', async ( assert ) => {
+
+				const json = {
+					asset: { version: '2.0' },
+					scenes: [ { nodes: [ 0 ] } ],
+					nodes: [ { mesh: 0 } ],
+					meshes: [ {
+						primitives: [ 'A', 'B', 'A' ].map( name => ( {
+							attributes: { POSITION: 0 }, mode: 0, extras: { name }
+						} ) )
+					} ],
+					accessors: [ { componentType: FLOAT, type: 'VEC3', count: 1, min: [ 0, 0, 0 ], max: [ 0, 0, 0 ] } ]
+				};
+
+				const { scene } = await new GLTFLoader().parseAsync( json, '' );
+				const [ a, b, c ] = scene.children[ 0 ].children;
+
+				assert.strictEqual( a.geometry.userData.name, 'A' );
+				assert.strictEqual( b.geometry.userData.name, 'B' );
+				assert.strictEqual( a.geometry, c.geometry );
+
+			} );
+
 			QUnit.test( 'child credentials', async ( assert ) => {
 
 				const loader = new GLTFLoader().setWithCredentials( true );
